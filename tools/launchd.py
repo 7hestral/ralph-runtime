@@ -10,8 +10,10 @@ from pathlib import Path
 
 
 TOOL_PATH = Path(__file__).resolve()
-ROOT = Path(os.environ.get("RALPH_WORKSPACE_ROOT", str(TOOL_PATH.parents[1]))).resolve()
-SCRIPT_PATH = ROOT / "scripts" / "ralph.sh"
+DEFAULT_RUNTIME_ROOT = TOOL_PATH.parents[1]
+RUNTIME_ROOT = Path(os.environ.get("RALPH_RUNTIME_ROOT", str(DEFAULT_RUNTIME_ROOT))).resolve()
+ROOT = Path(os.environ.get("RALPH_WORKSPACE_ROOT", str(RUNTIME_ROOT.parent))).resolve()
+SCRIPT_PATH = RUNTIME_ROOT / "scripts" / "ralph.sh"
 
 
 def slugify(value: str) -> str:
@@ -85,6 +87,13 @@ def render_plist(
     </array>
     <key>WorkingDirectory</key>
     <string>{escape(str(ROOT))}</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+      <key>RALPH_WORKSPACE_ROOT</key>
+      <string>{escape(str(ROOT))}</string>
+      <key>RALPH_RUNTIME_ROOT</key>
+      <string>{escape(str(RUNTIME_ROOT))}</string>
+    </dict>
     <key>RunAtLoad</key>
     <true/>
     <key>StartInterval</key>
@@ -183,7 +192,11 @@ def command_managed_start(args: argparse.Namespace) -> None:
         print(f"would load with interval {args.interval_minutes} minutes")
         return
 
-    env = {**os.environ, "RALPH_WORKSPACE_ROOT": str(ROOT)}
+    env = {
+        **os.environ,
+        "RALPH_WORKSPACE_ROOT": str(ROOT),
+        "RALPH_RUNTIME_ROOT": str(RUNTIME_ROOT),
+    }
     completed = subprocess.run(new_task_cmd, env=env, check=False)
     if completed.returncode != 0:
         raise SystemExit(completed.returncode)

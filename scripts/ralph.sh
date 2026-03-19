@@ -1,7 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RUNTIME_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORKSPACE_ROOT="${RALPH_WORKSPACE_ROOT:-$RUNTIME_ROOT/..}"
+WORKSPACE_ROOT="$(cd "$WORKSPACE_ROOT" && pwd)"
+
+run_ralph() {
+  RALPH_WORKSPACE_ROOT="$WORKSPACE_ROOT" \
+  RALPH_RUNTIME_ROOT="$RUNTIME_ROOT" \
+  python3 "$RUNTIME_ROOT/tools/ralph.py" "$@"
+}
+
+run_launchd() {
+  RALPH_WORKSPACE_ROOT="$WORKSPACE_ROOT" \
+  RALPH_RUNTIME_ROOT="$RUNTIME_ROOT" \
+  python3 "$RUNTIME_ROOT/tools/launchd.py" "$@"
+}
 
 usage() {
   cat <<'EOF'
@@ -39,26 +53,26 @@ shift
 
 case "$cmd" in
   init)
-    RALPH_WORKSPACE_ROOT="$ROOT_DIR" python3 "$ROOT_DIR/tools/ralph.py" init
+    run_ralph init
     ;;
   status)
-    RALPH_WORKSPACE_ROOT="$ROOT_DIR" python3 "$ROOT_DIR/tools/ralph.py" status
+    run_ralph status
     ;;
   launchd-print)
-    RALPH_WORKSPACE_ROOT="$ROOT_DIR" python3 "$ROOT_DIR/tools/launchd.py" print "$@"
+    run_launchd print "$@"
     ;;
   launchd-install)
-    RALPH_WORKSPACE_ROOT="$ROOT_DIR" python3 "$ROOT_DIR/tools/launchd.py" install "$@"
+    run_launchd install "$@"
     ;;
   launchd-uninstall)
-    RALPH_WORKSPACE_ROOT="$ROOT_DIR" python3 "$ROOT_DIR/tools/launchd.py" uninstall "$@"
+    run_launchd uninstall "$@"
     ;;
   managed-start)
-    RALPH_WORKSPACE_ROOT="$ROOT_DIR" python3 "$ROOT_DIR/tools/launchd.py" managed-start "$@"
+    run_launchd managed-start "$@"
     ;;
   start|new-task|plan|run|loop|loop-step|supervise|note|checkpoint|prompt|ingest-brief|commit|git-init|close)
-    RALPH_WORKSPACE_ROOT="$ROOT_DIR" python3 "$ROOT_DIR/tools/ralph.py" init >/dev/null
-    RALPH_WORKSPACE_ROOT="$ROOT_DIR" python3 "$ROOT_DIR/tools/ralph.py" "$cmd" "$@"
+    run_ralph init >/dev/null
+    run_ralph "$cmd" "$@"
     ;;
   *)
     usage >&2

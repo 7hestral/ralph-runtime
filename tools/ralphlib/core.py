@@ -10,7 +10,9 @@ from typing import Any
 
 
 TOOL_PATH = Path(__file__).resolve().parents[1] / "ralph.py"
-DEFAULT_WORKSPACE_ROOT = TOOL_PATH.parents[1]
+DEFAULT_RUNTIME_ROOT = TOOL_PATH.parents[1]
+RUNTIME_ROOT = Path(os.environ.get("RALPH_RUNTIME_ROOT", str(DEFAULT_RUNTIME_ROOT))).resolve()
+DEFAULT_WORKSPACE_ROOT = RUNTIME_ROOT.parent
 ROOT = Path(os.environ.get("RALPH_WORKSPACE_ROOT", str(DEFAULT_WORKSPACE_ROOT))).resolve()
 RALPH_DIR = ROOT / ".ralph"
 SESSIONS_DIR = RALPH_DIR / "sessions"
@@ -19,7 +21,7 @@ SNAPSHOTS_DIR = RALPH_DIR / "snapshots"
 RUNS_DIR = RALPH_DIR / "runs"
 CURRENT_SESSION_PATH = RALPH_DIR / "current_session"
 CONFIG_PATH = RALPH_DIR / "config.json"
-TEMPLATES_DIR = ROOT / "templates"
+TEMPLATES_DIR = RUNTIME_ROOT / "templates"
 AGENTS_PATH = ROOT / "AGENTS.md"
 PROGRESS_PATH = ROOT / "progress.md"
 SESSION_STATE_KEYS = (
